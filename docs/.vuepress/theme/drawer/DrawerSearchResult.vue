@@ -41,10 +41,24 @@ renderer.table = function () {
   return "";
 }
 
+const sanitizeHtml = (html) => {
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+    .replace(/on\w+\s*=\s*(["']).*?\1/gi, '')
+    .replace(/on\w+\s*=\s*[^\s>]+/gi, '')
+    .replace(/javascript\s*:/gi, '')
+    .replace(/data\s*:/gi, '')
+    .replace(/<iframe[^>]*>/gi, '')
+    .replace(/<object[^>]*>/gi, '')
+    .replace(/<embed[^>]*>/gi, '')
+    .replace(/<form[^>]*>/gi, '');
+};
+
 const formatPreviewMarkdown = (markdown) => {
   let md = marked(markdown, { renderer });
-  md = md.replace(/<br>/g, ""); // Remove all <br> tags
-  return md;
+  md = md.replace(/<br>/g, "");
+  return sanitizeHtml(md);
 };
 
 const props = defineProps({
@@ -99,10 +113,17 @@ const getBreadcrumbsForArticle = (title) => {
 };
 
 // Function to highlight matching words
-const highlightMatchingWords = (text, query) => {
-  if (!query.trim()) return text; // If the query is empty, return the text as is
+const escapeRegExp = (str) => {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
 
-  const regex = new RegExp(`(${query.split(/\s+/).join("|")})`, "gi");
+const highlightMatchingWords = (text, query) => {
+  if (!query.trim()) return text;
+
+  const escapedTerms = query.split(/\s+/).map(escapeRegExp).filter(Boolean);
+  if (!escapedTerms.length) return text;
+
+  const regex = new RegExp(`(${escapedTerms.join("|")})`, "gi");
   return text.replace(regex, "<mark>$1</mark>");
 };
 </script>

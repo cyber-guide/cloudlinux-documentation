@@ -8,7 +8,7 @@ export default [
       id: "hs-script-loader",
       async: true,
       defer: true,
-      src: "//js.hs-scripts.com/5408110.js",
+      src: "https://js.hs-scripts.com/5408110.js",
     },
   ],
   [
