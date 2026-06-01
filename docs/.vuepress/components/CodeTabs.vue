@@ -58,6 +58,8 @@ export default {
       navigator.clipboard.writeText(text).then(() => {
         this.copied = true
         setTimeout(() => (this.copied = false), 2000)
+      }).catch(err => {
+        console.error('[CodeTabs] Failed to copy to clipboard:', err)
       })
     }
   }

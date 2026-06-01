@@ -18,15 +18,18 @@ import { ref } from 'vue';
 
 const copied = ref(false);
 
-function copyCode() {
+async function copyCode() {
   const code = document.querySelector('.code-block-wrapper pre code')?.innerText;
   if (code) {
-    navigator.clipboard.writeText(code);
-    copied.value = true;
-    
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      copied.value = true;
+      setTimeout(() => {
+        copied.value = false;
+      }, 2000);
+    } catch (err) {
+      console.error('[CodeWithCopy] Failed to copy to clipboard:', err);
+    }
   }
 }
 </script>

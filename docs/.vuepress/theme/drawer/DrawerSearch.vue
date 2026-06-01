@@ -12,6 +12,7 @@
       <img v-if="!loading" @click="performSearch" alt="search icon" :src="withBase(activeSearchIcon)"/>
       <div v-if="loading" class="spinner"></div>
     </div>
+    <p v-if="searchError" class="search-error">{{ searchError }}</p>
   </form>
 </template>
 
@@ -148,14 +149,25 @@ async function queryGlobalSearch(query, n_results=10) {
 
 const loading = ref(false); // Reactive variable for loading state
 
+const searchError = ref('');
+
 const performSearch = async () => {
-  loading.value = true; // Set loading to true when search starts
-  const data = await queryGlobalSearch(props.modelValue, MAX_HITS_PER_PAGE);
-  loading.value = false; // Set loading to false when search finishes
-  if (data) {
-    const hits = parseDocs(data);
-    emit('result', hits);
-    emit('openDrawer');
+  loading.value = true;
+  searchError.value = '';
+  try {
+    const data = await queryGlobalSearch(props.modelValue, MAX_HITS_PER_PAGE);
+    if (data) {
+      const hits = parseDocs(data);
+      emit('result', hits);
+      emit('openDrawer');
+    } else {
+      searchError.value = 'Search failed. Please try again.';
+    }
+  } catch (err) {
+    console.error('[DrawerSearch] Search failed:', err);
+    searchError.value = 'Search failed. Please try again.';
+  } finally {
+    loading.value = false;
   }
 }
 
@@ -242,4 +254,12 @@ watch(
     transform rotate(0deg)
   100%
     transform rotate(360deg)
+
+.search-error
+  color #e74c3c
+  font-size 0.85rem
+  margin 0.5rem 0 0
+  position absolute
+  bottom -1.5rem
+  left 0
 </style>

@@ -42,9 +42,14 @@ renderer.table = function () {
 }
 
 const formatPreviewMarkdown = (markdown) => {
-  let md = marked(markdown, { renderer });
-  md = md.replace(/<br>/g, ""); // Remove all <br> tags
-  return md;
+  try {
+    let md = marked(markdown, { renderer });
+    md = md.replace(/<br>/g, "");
+    return md;
+  } catch (err) {
+    console.error('[DrawerSearchResult] Failed to parse markdown preview:', err);
+    return markdown;
+  }
 };
 
 const props = defineProps({
@@ -71,8 +76,13 @@ const gotTo = (url) => {
 };
 
 const parseUrl = (url) => {
-  const parsed = new URL(url);
-  return parsed.pathname + parsed.hash;
+  try {
+    const parsed = new URL(url);
+    return parsed.pathname + parsed.hash;
+  } catch (err) {
+    console.error('[DrawerSearchResult] Failed to parse URL:', url, err);
+    return url;
+  }
 };
 
 const visibleResults = computed(() => {
@@ -100,10 +110,16 @@ const getBreadcrumbsForArticle = (title) => {
 
 // Function to highlight matching words
 const highlightMatchingWords = (text, query) => {
-  if (!query.trim()) return text; // If the query is empty, return the text as is
+  if (!query.trim()) return text;
 
-  const regex = new RegExp(`(${query.split(/\s+/).join("|")})`, "gi");
-  return text.replace(regex, "<mark>$1</mark>");
+  try {
+    const escaped = query.split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("|");
+    const regex = new RegExp(`(${escaped})`, "gi");
+    return text.replace(regex, "<mark>$1</mark>");
+  } catch (err) {
+    console.error('[DrawerSearchResult] Failed to highlight text:', err);
+    return text;
+  }
 };
 </script>
 
