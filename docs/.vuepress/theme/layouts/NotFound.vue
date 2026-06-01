@@ -72,28 +72,33 @@ const getRecursiveLevelPath = (child, rootPath) => {
 
 onMounted(async () => {
   let foundMatch = false;
-  const values = Object?.values(pagesData);
 
-  for (let value of values) {
-    const res = await value();
-    let rootPath = res.path;
+  try {
+    const values = Object?.values(pagesData);
 
-    if (rootPath.at(-1) === "/") {
-      rootPath = rootPath.slice(0, -1);
-    }
+    for (let value of values) {
+      const res = await value();
+      let rootPath = res.path;
 
-    if (res.headers?.length > 0) {
-      for (let h of res.headers) {
-        const path = rootPath + "/" + h.link;
+      if (rootPath.at(-1) === "/") {
+        rootPath = rootPath.slice(0, -1);
+      }
 
-        if (path.search(route.path) !== -1) {
-          router.push(path);
-          foundMatch = true;
-          return;
+      if (res.headers?.length > 0) {
+        for (let h of res.headers) {
+          const path = rootPath + "/" + h.link;
+
+          if (path.search(route.path) !== -1) {
+            router.push(path);
+            foundMatch = true;
+            return;
+          }
+          getRecursiveLevelPath(h, rootPath);
         }
-        getRecursiveLevelPath(h, rootPath);
       }
     }
+  } catch (err) {
+    console.error('[NotFound] Failed to resolve page redirects:', err);
   }
 
   if (route.fullPath.startsWith('/legacy')) {
@@ -107,19 +112,11 @@ onMounted(async () => {
     foundMatch = true;
   }
   
-  // If no match is found, update the URL to show just 404.html
   if (!foundMatch) {
-    // Get the base URL (protocol + hostname + port)
     const baseUrl = window.location.origin;
-    
-    // Determine if there's a base path in the Vue application
-    // This assumes your Vue router base is available - if not, you might need another approach
     const basePath = router.options.base || '/';
-    
-    // Create the complete 404.html URL
     const new404Url = baseUrl + (basePath.endsWith('/') ? basePath : basePath + '/') + '404.html';
     
-    // Use history.replaceState to update the URL without navigation
     window.history.replaceState(
       { ...history.state },
       '404 - Page Not Found',

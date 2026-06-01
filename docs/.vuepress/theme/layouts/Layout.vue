@@ -76,6 +76,8 @@ const handleResize = () => {
 onMounted(() => {
   Object.values(pagesData).map(f => f().then(res => {
     allPages.value.push(res)
+  }).catch(err => {
+    console.error('[Layout] Failed to load page data:', err)
   }))
   selectedValue.value = documents.find((item) => item.link?.startsWith(getStartedString()));
   window.addEventListener('resize', handleResize);
