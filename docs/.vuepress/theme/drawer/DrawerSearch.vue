@@ -16,8 +16,9 @@
 </template>
 
 <script setup>
-import {usePageFrontmatter, withBase} from "@vuepress/client";
+import {withBase} from "@vuepress/client";
 import {computed, inject, ref, watch} from "vue";
+import {useIsGlobalLayout} from "../../composables/useIsGlobalLayout";
 
 const { MAX_HITS_PER_PAGE } = inject('themeConfig')
 const {headerDefaultSearchIcon, headerSearchIcon, headerSearchPlaceholder} = inject('themeConfig')
@@ -41,11 +42,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["openDrawer", 'update:modelValue', 'result'])
-const frontmatter = usePageFrontmatter()
-
-const isGlobalLayout = computed(() => {
-  return frontmatter.value.layout === 'HomeLayout'
-})
+const { isGlobalLayout } = useIsGlobalLayout()
 
 const activeSearchClass = computed(() => {
   return props.isOpenDrawer ? 'drawer-header__search' : isGlobalLayout.value ? 'header-layout__search' : 'header-layout__search-default'
