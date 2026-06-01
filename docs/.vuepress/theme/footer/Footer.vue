@@ -27,13 +27,13 @@
 
 <script setup>
 import {computed, inject} from "vue";
-import {usePageFrontmatter, withBase} from "@vuepress/client";
+import {withBase} from "@vuepress/client";
+import {useIsGlobalLayout} from "../../composables/useIsGlobalLayout";
 
 const {social, cloudlinuxSite, footerCustomLogo, footerCustomAltText, locales} = inject('themeConfig');
-const frontmatter = usePageFrontmatter()
+const { isGlobalLayout } = useIsGlobalLayout()
 
 const year = computed(() => (new Date()).getFullYear());
-const isGlobalLayout = computed(() => frontmatter.value.layout === 'HomeLayout');
 </script>
 <style lang="stylus" scoped>
 @import '../../styles/config.styl'

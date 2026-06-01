@@ -33,10 +33,10 @@
 </template>
 
 <script setup>
-import {computed, inject, ref, watch} from "vue";
-import {usePageFrontmatter} from "@vuepress/client";
+import {inject, ref, watch} from "vue";
 import Drawer from "../drawer/Drawer.vue";
 import DrawerSearch from "../drawer/DrawerSearch.vue";
+import {useIsGlobalLayout} from "../../composables/useIsGlobalLayout";
 
 const props = defineProps({
   isMobileWidth: {
@@ -49,7 +49,7 @@ const props = defineProps({
 })
 
 const {headerSearch, algoliaOptions} = inject('themeConfig')
-const frontmatter = usePageFrontmatter()
+const { isGlobalLayout } = useIsGlobalLayout()
 
 const isOpenDrawer = ref(false)
 const mobileDrawerVisible = ref(false)
@@ -65,8 +65,6 @@ watch(() => searchTextValue.value, () => {
 const getResultsFromSearch = (hits) => {
   homeLayoutSearchResult.value = hits;
 }
-
-const isGlobalLayout = computed(() =>  frontmatter.value.layout === 'HomeLayout')
 
 const openDrawer = () => {
   isOpenDrawer.value = true

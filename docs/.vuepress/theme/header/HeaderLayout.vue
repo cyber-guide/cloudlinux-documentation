@@ -49,7 +49,8 @@
 import HeaderLayoutSearch from "./HeaderLayoutSearch.vue";
 import HeaderProducts from "./HeaderProducts.vue";
 import {computed, inject, ref} from "vue";
-import {usePageFrontmatter, useRouteLocale,withBase} from "@vuepress/client";
+import {useRouteLocale,withBase} from "@vuepress/client";
+import {useIsGlobalLayout} from "../../composables/useIsGlobalLayout";
 
 const props = defineProps({
   isMobileWidth: {
@@ -62,13 +63,11 @@ const props = defineProps({
 
 const {siteLogo,  defaultURL, locales, headerDefaultSearchIcon} = inject('themeConfig');
 const linksWrapMaxWidth = ref(null)
-const frontmatter = usePageFrontmatter()
 const localePath = useRouteLocale()
 const headerLayoutSearch = ref(null)
+const { isGlobalLayout } = useIsGlobalLayout()
 
 const openMobileAlgoliaDrawer = () => headerLayoutSearch?.value?.openDrawer()
-
-const isGlobalLayout = computed(() => frontmatter.value.layout === 'HomeLayout')
 
 const homeUrl = computed(() => {
   const defaultUrl = localePath.value + defaultURL;

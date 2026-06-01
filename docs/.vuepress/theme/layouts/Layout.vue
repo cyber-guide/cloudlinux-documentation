@@ -44,12 +44,13 @@ import HeaderLayout from "../header/HeaderLayout.vue";
 import Page from "../components/Page.vue";
 import DSelect from "../components/DSelect.vue";
 import {useRoute, useRouter} from "vue-router";
-import {computed, inject, onMounted, onUnmounted, ref} from "vue";
+import {computed, inject, onMounted, ref} from "vue";
 import { usePageData } from "@vuepress/client";
 import {pagesData} from "../../.temp/internal/pagesData.js";
 import {resolveSidebarItems} from "../util.js";
+import {useMobileBreakpoint} from "../../composables/useMobileBreakpoint";
 
-const { documents,MOBILE_BREAKPOINT } = inject('themeConfig')
+const { documents } = inject('themeConfig')
 
 const pageRef = ref(null);
 const selectedValue = ref(null);
@@ -58,7 +59,7 @@ const route = useRoute();
 const page = usePageData()
 const allPages = ref([])
 
-const isMobileWidth = ref(false);
+const { isMobileWidth } = useMobileBreakpoint()
 const sidebarItems = computed(() => page.value && allPages.value.length ? resolveSidebarItems(page.value, route, allPages.value) : [])
 
 const changeSidebarItems = (e) => router.push(e.link)
@@ -69,22 +70,12 @@ const getStartedString = () => {
   return str.substr(0, index);
 }
 
-const handleResize = () => {
-  isMobileWidth.value = window.innerWidth <= MOBILE_BREAKPOINT;
-};
-
 onMounted(() => {
   Object.values(pagesData).map(f => f().then(res => {
     allPages.value.push(res)
   }))
   selectedValue.value = documents.find((item) => item.link?.startsWith(getStartedString()));
-  window.addEventListener('resize', handleResize);
-  isMobileWidth.value = window.innerWidth <= MOBILE_BREAKPOINT;
 })
-
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize);
-});
 
 </script>
 <style src="prismjs/themes/prism-tomorrow.css"></style>

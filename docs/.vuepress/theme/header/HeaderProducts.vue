@@ -1,6 +1,8 @@
 <script setup>
 import {withBase} from "@vuepress/client";
-import {inject, onMounted, onUnmounted, ref} from "vue";
+import {inject, ref} from "vue";
+import {useClickOutside} from "../../composables/useClickOutside";
+
 defineProps({
   isMobileWidth: {
     type: Boolean,
@@ -11,17 +13,7 @@ const {productsTitle, arrowDownIcon, productsList, productsURLs} = inject('theme
 const openedMenu = ref(false)
 const menu = ref(null)
 
-const clickOutside = (event) => {
-  !event.composedPath().includes(menu.value) && (openedMenu.value = false)
-}
-
-onMounted(() => {
-  document.addEventListener('click', clickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', clickOutside)
-})
+useClickOutside(menu, () => { openedMenu.value = false })
 </script>
 <template>
   <div class="header-products-wrapper">
